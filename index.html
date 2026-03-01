@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المصحف الشريف - تجربة قراءة واقعية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-color: #f4ece1;
+            --border-gold: #c5a059;
+            --quran-font: 'Amiri Quran', serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #2c2c2c;
+            font-family: 'Amiri', serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .mushaf-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: var(--paper-color);
+            min-height: 95vh;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5), inset 0 0 100px rgba(197, 160, 89, 0.1);
+            border: 15px solid #2a2a2a;
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"><rect width="50" height="50" fill="%232a2a2a"/><path d="M0 0l50 50M50 0L0 50" stroke="%23c5a059" stroke-width="1"/></svg>') 30;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--border-gold);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+
+        .quran-text {
+            font-family: var(--quran-font);
+            font-size: 1.8rem;
+            line-height: 2.5;
+            text-align: center;
+            word-spacing: 4px;
+            flex-grow: 1;
+        }
+
+        .ayah {
+            display: inline;
+        }
+
+        .ayah-end {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 5L95 50L50 95L5 50Z" fill="none" stroke="%23c5a059" stroke-width="4"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            font-size: 0.7rem;
+            margin: 0 5px;
+            font-family: 'Amiri', serif;
+            vertical-align: middle;
+            color: #8d6e63;
+        }
+
+        .surah-header {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 100"><path d="M0 50 Q 150 0 300 50 T 600 50" fill="none" stroke="%23c5a059" stroke-width="2"/></svg>') no-repeat center;
+            background-size: 100% 100%;
+            text-align: center;
+            padding: 30px 0;
+            margin: 20px 0;
+            font-size: 2.5rem;
+            color: #b08d57;
+            font-weight: bold;
+        }
+
+        .basmala {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #3e2723;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px 25px;
+            border-radius: 50px;
+            z-index: 100;
+            border: 1px solid var(--border-gold);
+        }
+
+        .btn {
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            color: var(--border-gold);
+        }
+
+        #loading {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--border-gold);
+            z-index: 1000;
+            font-size: 2rem;
+        }
+
+        .page-number {
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid var(--border-gold);
+            padding-top: 10px;
+            color: #8d6e63;
+        }
+
+        @media (max-width: 640px) {
+            .mushaf-container {
+                padding: 15px;
+                border: 5px solid #2a2a2a;
+            }
+            .quran-text {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading">جاري تحضير المصحف الشريف...</div>
+
+    <div id="app" class="mushaf-container" style="display: none;">
+        <div class="page-header">
+            <span id="surah-name">سورة الفاتحة</span>
+            <span id="juz-info">الجزء ١</span>
+        </div>
+
+        <div id="content" class="quran-text">
+            <!-- Content injected here -->
+        </div>
+
+        <div class="page-number" id="page-num">١</div>
+    </div>
+
+    <div class="controls">
+        <div class="btn" onclick="prevPage()">
+            <span>السابق</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="btn" onclick="showIndex()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>الفهرس</span>
+        </div>
+        <div class="btn" onclick="nextPage()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            <span>التالي</span>
+        </div>
+    </div>
+
+    <!-- Index Modal -->
+    <div id="index-modal" class="fixed inset-0 bg-black bg-opacity-90 z-[200] hidden overflow-y-auto p-5">
+        <div class="max-w-2xl mx-auto bg-[#f4ece1] p-6 rounded-lg">
+            <div class="flex justify-between items-center mb-6 border-b-2 border-[#c5a059] pb-2">
+                <h2 class="text-2xl font-bold text-[#5d4037]">فهرس السور</h2>
+                <button onclick="hideIndex()" class="text-red-700 font-bold">إغلاق</button>
+            </div>
+            <div id="surah-list" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <!-- Surah buttons -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let surahs = [];
+        const app = document.getElementById('app');
+        const content = document.getElementById('content');
+        const loading = document.getElementById('loading');
+
+        async function init() {
+            try {
+                // Fetch Surah list
+                const res = await fetch('https://api.alquran.cloud/v1/surah');
+                const data = await res.json();
+                surahs = data.data;
+                
+                renderSurahList();
+                await loadPage(currentPage);
+                
+                loading.style.display = 'none';
+                app.style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loading').innerText = "حدث خطأ في تحميل البيانات. يرجى المحاولة لاحقاً.";
+            }
+        }
+
+        async function loadPage(pageNumber) {
+            content.innerHTML = '<div class="text-center opacity-50">جاري التحميل...</div>';
+            
+            try {
+                // We use the page-based API
+                const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/quran-uthmani`);
+                const data = await res.json();
+                const pageData = data.data;
+
+                // Update Header
+                const uniqueSurahs = [...new Set(pageData.ayahs.map(a => a.surah.name))];
+                document.getElementById('surah-name').innerText = uniqueSurahs.join(' - ');
+                document.getElementById('juz-info').innerText = `الجزء ${pageData.ayahs[0].juz}`;
+                document.getElementById('page-num').innerText = pageNumber;
+
+                // Build Content
+                let html = '';
+                let currentSurah = null;
+
+                pageData.ayahs.forEach(ayah => {
+                    if (currentSurah !== ayah.surah.number) {
+                        html += `<div class="surah-header">${ayah.surah.name}</div>`;
+                        if (ayah.surah.number !== 1 && ayah.surah.number !== 9 && ayah.numberInSurah === 1) {
+                            html += `<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
+                        }
+                        currentSurah = ayah.surah.number;
+                    }
+
+                    // Remove basmala from start of surah text if it's there (except Fatiha)
+                    let text = ayah.text;
+                    if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+                        text = text.replace("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "");
+                    }
+
+                    html += `<span class="ayah">${text}<span class="ayah-end">${ayah.numberInSurah}</span></span> `;
+                });
+
+                content.innerHTML = html;
+                window.scrollTo(0, 0);
+            } catch (err) {
+                content.innerHTML = '<div class="text-red-500">تعذر تحميل هذه الصفحة.</div>';
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < 604) {
+                currentPage++;
+                loadPage(currentPage);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadPage(currentPage);
+            }
+        }
+
+        function renderSurahList() {
+            const list = document.getElementById('surah-list');
+            surahs.forEach(surah => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-white border border-[#c5a059] hover:bg-[#c5a059] hover:text-white transition rounded text-right flex justify-between";
+                btn.innerHTML = `<span>${surah.number}. ${surah.name}</span><span class="text-xs opacity-60">${surah.numberOfAyahs} آية</span>`;
+                btn.onclick = () => goToSurah(surah.number);
+                list.appendChild(btn);
+            });
+        }
+
+        async function goToSurah(num) {
+            hideIndex();
+            loading.style.display = 'flex';
+            try {
+                const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}`);
+                const data = await res.json();
+                // Find which page this surah starts on
+                const page = data.data.ayahs[0].page;
+                currentPage = page;
+                await loadPage(currentPage);
+            } catch (e) {}
+            loading.style.display = 'none';
+        }
+
+        function showIndex() {
+            document.getElementById('index-modal').classList.remove('hidden');
+        }
+
+        function hideIndex() {
+            document.getElementById('index-modal').classList.add('hidden');
+        }
+
+        // Support arrow keys for navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') prevPage();
+            if (e.key === 'ArrowRight') nextPage();
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
